@@ -19,6 +19,16 @@ sudo nano /etc/projekt-tars.env
 sudo systemctl restart projekt-tars
 ```
 
+## Display-Ausrichtung mit Labwc
+
+Die Installation ergänzt den Labwc-Autostart des Benutzers, der den Installer mit `sudo` aufruft. Das Skript prüft alle fünf Sekunden `HDMI-A-1` und setzt die Drehung bei Bedarf auf `90` Grad. Es läuft erst nach dem nächsten Labwc-Start, beispielsweise nach einem Neustart.
+
+Für einen anderen Ausgang oder Winkel die Standardwerte am Anfang von `deploy/labwc-display.sh` anpassen. Den verfügbaren Ausgang zeigt dieser Befehl innerhalb der grafischen Labwc-Sitzung:
+
+```bash
+wlr-randr
+```
+
 ## Update
 
 ```bash

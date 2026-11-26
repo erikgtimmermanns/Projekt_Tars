@@ -33,6 +33,7 @@ fi
 cd "$APP_DIR"
 npm ci --omit=dev
 chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"
+bash "$APP_DIR/deploy/install-labwc-display.sh" "$APP_DIR"
 
 install -m 0644 "$APP_DIR/deploy/$SERVICE_NAME" "/etc/systemd/system/$SERVICE_NAME"
 if [[ ! -f /etc/projekt-tars.env ]]; then

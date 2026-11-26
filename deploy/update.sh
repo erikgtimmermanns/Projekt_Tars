@@ -16,6 +16,7 @@ git pull --ff-only
 npm ci --omit=dev
 install -m 0644 "$APP_DIR/deploy/$SERVICE_NAME" "/etc/systemd/system/$SERVICE_NAME"
 chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"
+bash "$APP_DIR/deploy/install-labwc-display.sh" "$APP_DIR"
 systemctl daemon-reload
 systemctl restart "$SERVICE_NAME"
 systemctl --no-pager status "$SERVICE_NAME"
