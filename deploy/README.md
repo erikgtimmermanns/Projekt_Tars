@@ -33,6 +33,8 @@ Chromium wird bei Bedarf installiert und startet beim Labwc-Start automatisch im
 
 ## Update
 
+Das Repository gehört dem normalen Desktop-Benutzer; der Dienstbenutzer `projekt-tars` erhält nur Lesezugriff. Updates daher als dieser Benutzer ausführen, nicht nach `sudo -i`:
+
 ```bash
 sudo bash /opt/projekt-tars/deploy/update.sh
 ```

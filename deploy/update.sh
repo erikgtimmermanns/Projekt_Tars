@@ -11,12 +11,21 @@ if [[ "${EUID}" -ne 0 ]]; then
   exit 1
 fi
 
-cd "$APP_DIR"
-git pull --ff-only
+DEPLOY_USER="${SUDO_USER:-}"
+if [[ -z "$DEPLOY_USER" || "$DEPLOY_USER" == "root" ]]; then
+  echo "Bitte als normaler Benutzer mit sudo ausführen, nicht direkt als root."
+  exit 1
+fi
+DEPLOY_HOME="$(getent passwd "$DEPLOY_USER" | cut -d: -f6)"
+
+chown -R "$DEPLOY_USER:$SERVICE_USER" "$APP_DIR"
+chmod -R g+rX "$APP_DIR"
+runuser -u "$DEPLOY_USER" -- env HOME="$DEPLOY_HOME" git -C "$APP_DIR" pull --ff-only
 bash "$APP_DIR/deploy/install-chromium.sh"
-npm ci --omit=dev
+runuser -u "$DEPLOY_USER" -- env HOME="$DEPLOY_HOME" npm --prefix "$APP_DIR" ci --omit=dev
 install -m 0644 "$APP_DIR/deploy/$SERVICE_NAME" "/etc/systemd/system/$SERVICE_NAME"
-chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"
+chown -R "$DEPLOY_USER:$SERVICE_USER" "$APP_DIR"
+chmod -R g+rX "$APP_DIR"
 bash "$APP_DIR/deploy/install-labwc-display.sh" "$APP_DIR"
 systemctl daemon-reload
 systemctl restart "$SERVICE_NAME"

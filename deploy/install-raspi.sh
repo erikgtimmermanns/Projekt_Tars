@@ -13,6 +13,13 @@ if [[ "${EUID}" -ne 0 ]]; then
   exit 1
 fi
 
+DEPLOY_USER="${SUDO_USER:-}"
+if [[ -z "$DEPLOY_USER" || "$DEPLOY_USER" == "root" ]]; then
+  echo "Bitte als normaler Benutzer mit sudo ausführen, nicht direkt als root."
+  exit 1
+fi
+DEPLOY_HOME="$(getent passwd "$DEPLOY_USER" | cut -d: -f6)"
+
 if ! command -v node >/dev/null || [[ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]]; then
   echo "Node.js 20 oder neuer wird benötigt. Bitte installieren und erneut starten."
   exit 1
@@ -33,13 +40,18 @@ if [[ "$REPO_DIR" != "$APP_DIR" ]]; then
 fi
 
 cd "$APP_DIR"
-npm ci --omit=dev
-chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"
+# Das Repository bleibt im Besitz des Benutzers, der es aktualisiert.
+# Der Dienstbenutzer erhält nur Lese- und Ausführungszugriff über seine Gruppe.
+chown -R "$DEPLOY_USER:$SERVICE_USER" "$APP_DIR"
+chmod -R g+rX "$APP_DIR"
+runuser -u "$DEPLOY_USER" -- env HOME="$DEPLOY_HOME" npm ci --omit=dev
+chown -R "$DEPLOY_USER:$SERVICE_USER" "$APP_DIR"
+chmod -R g+rX "$APP_DIR"
 bash "$APP_DIR/deploy/install-labwc-display.sh" "$APP_DIR"
 
 install -m 0644 "$APP_DIR/deploy/$SERVICE_NAME" "/etc/systemd/system/$SERVICE_NAME"
 if [[ ! -f /etc/projekt-tars.env ]]; then
-  install -m 0640 -o root -g "$SERVICE_USER" "$APP_DIR/.env.example" /etc/projekt-tars.env
+  install -m 0640 -o root -g "$SERVICE_USER" "$APP_DIR/.env" /etc/projekt-tars.env
   echo "Konfiguration erstellt: /etc/projekt-tars.env"
 fi
 
