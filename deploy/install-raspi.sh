@@ -18,6 +18,8 @@ if ! command -v node >/dev/null || [[ "$(node -p 'process.versions.node.split(".
   exit 1
 fi
 
+bash "$SCRIPT_DIR/install-chromium.sh"
+
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
   useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin "$SERVICE_USER"
 fi

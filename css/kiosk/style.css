@@ -19,6 +19,13 @@
     box-sizing: border-box;
 }
 
+/* Der Kiosk wird ausschließlich per Touch bedient. */
+html,
+body,
+body * {
+    cursor: none !important;
+}
+
 html,
 body {
     width: 100%;

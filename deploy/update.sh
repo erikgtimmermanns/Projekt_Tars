@@ -13,6 +13,7 @@ fi
 
 cd "$APP_DIR"
 git pull --ff-only
+bash "$APP_DIR/deploy/install-chromium.sh"
 npm ci --omit=dev
 install -m 0644 "$APP_DIR/deploy/$SERVICE_NAME" "/etc/systemd/system/$SERVICE_NAME"
 chown -R "$SERVICE_USER:$SERVICE_USER" "$APP_DIR"

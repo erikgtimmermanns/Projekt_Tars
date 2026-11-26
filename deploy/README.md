@@ -29,6 +29,8 @@ Für einen anderen Ausgang oder Winkel die Standardwerte am Anfang von `deploy/l
 wlr-randr
 ```
 
+Chromium wird bei Bedarf installiert und startet beim Labwc-Start automatisch im Kioskmodus mit `http://127.0.0.1:4173/`. Wird das Browser-Fenster geschlossen oder stürzt Chromium ab, startet das Autostart-Skript den Browser nach zwei Sekunden erneut. Der Mauszeiger wird auf der Kioskseite ausgeblendet. Chromium erhält außerdem eine lokale Richtlinie, die Übersetzungsangebote deaktiviert.
+
 ## Update
 
 ```bash
