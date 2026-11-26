@@ -1,0 +1,19 @@
+[Unit]
+Description=Projekt Tars Kiosk-Webapp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=projekt-tars
+Group=projekt-tars
+WorkingDirectory=/opt/projekt-tars
+Environment=NODE_ENV=production
+# Die Datei wird vom Installationsskript nur erstellt, falls sie noch fehlt.
+EnvironmentFile=-/etc/projekt-tars.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

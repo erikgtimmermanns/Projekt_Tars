@@ -2,3 +2,4 @@
 supabase_realtime_system.txt
 node_modules/
 .env
+/deploy/*.local
