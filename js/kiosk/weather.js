@@ -69,7 +69,7 @@ function formatReceptionTime(timeString) {
 function getReceptionState(now = new Date()) {
     const weekday = now.getDay(); // 0=Sunday, 6=Saturday
     const openingMinutes = timeStringToMinutes("08:00");
-    const closingMinutes = timeStringToMinutes("18:00");
+    const closingMinutes = timeStringToMinutes("17:00");
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
     const isWeekday = weekday >= 1 && weekday <= 5;
@@ -88,7 +88,7 @@ function getReceptionState(now = new Date()) {
     if (currentMinutes >= openingMinutes && currentMinutes < closingMinutes) {
         return {
             isOpen: true,
-            text: `Empfang geöffnet · schließt um ${formatReceptionTime("18:00")}`
+            text: `Empfang geöffnet · schließt um ${formatReceptionTime("17:00")}`
         };
     }
 

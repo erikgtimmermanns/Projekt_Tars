@@ -7,7 +7,7 @@ export const OPEN_METEO = {
 
 export const RECEPTION = {
     open: '08:00',
-    close: '18:00'
+    close: '17:00'
 };
 
 export const WEATHER_REFRESH_MS = 600000; // 10 minutes
