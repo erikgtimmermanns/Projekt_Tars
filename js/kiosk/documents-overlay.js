@@ -1,5 +1,4 @@
 import { supabase } from "../shared/supabase.js";
-import * as pdfjs from "/vendor/pdfjs/pdf.mjs";
 import { KIOSK_DOCUMENTS, isKioskDocumentImage } from "../shared/kiosk-documents.js";
 import { subscribeKioskSettings } from "../shared/kiosk-settings.js";
 import {
@@ -9,7 +8,33 @@ import {
     subscribeKioskSelection
 } from "../shared/tablet-settings.js";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.mjs";
+let pdfjsModulePromise = null;
+
+function ensurePdfCompatibility() {
+    // Chromium-Versionen auf älteren Raspberry-Pi-Installationen unterstützen
+    // Promise.withResolvers noch nicht, PDF.js setzt es aber voraus.
+    if (typeof Promise.withResolvers === "function") return;
+    Promise.withResolvers = () => {
+        let resolve;
+        let reject;
+        const promise = new Promise((nextResolve, nextReject) => {
+            resolve = nextResolve;
+            reject = nextReject;
+        });
+        return { promise, resolve, reject };
+    };
+}
+
+function loadPdfjs() {
+    ensurePdfCompatibility();
+    if (!pdfjsModulePromise) {
+        pdfjsModulePromise = import("/vendor/pdfjs/pdf.mjs").then((pdfjs) => {
+            pdfjs.GlobalWorkerOptions.workerSrc = "/js/kiosk/pdfjs-worker.js";
+            return pdfjs;
+        });
+    }
+    return pdfjsModulePromise;
+}
 
 export function initDocumentsOverlay() {
     const dialog = document.getElementById("documents-dialog");
@@ -45,10 +70,11 @@ export function initDocumentsOverlay() {
     const showLoadError = () => {
         status.hidden = false;
         status.classList.add("error");
-        status.textContent = "Die Unterlage konnte nicht geladen werden. Dateiname und Ablage im assets-Ordner prüfen.";
+        status.textContent = "Die Unterlage konnte nicht dargestellt werden. PDF-Datei oder Kiosk-Browser prüfen.";
     };
 
     const renderPdf = async (documentEntry, sequence) => {
+        const pdfjs = await loadPdfjs();
         const loadingTask = pdfjs.getDocument(documentEntry.path);
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
