@@ -45,6 +45,7 @@ const rotateIntervalInput = document.getElementById("rotateIntervalInput");
 const seekampfEnabledInput = document.getElementById("seekampfEnabledInput");
 const nasaApodEnabledInput = document.getElementById("nasaApodEnabledInput");
 const coudChartEnabledInput = document.getElementById("coudChartEnabledInput");
+const documentsEnabledInput = document.getElementById("documentsEnabledInput");
 const widgetRotateIntervalInput = document.getElementById("widgetRotateIntervalInput");
 const headerLanguageSelect = document.getElementById("headerLanguageSelect");
 const previewWidgetPanel = document.getElementById("previewWidgetPanel");
@@ -67,6 +68,7 @@ let pendingRotateIntervalS = DEFAULT_ROTATE_INTERVAL_MS / 1000;
 let pendingSeekampfEnabled = false;
 let pendingNasaApodEnabled = false;
 let pendingCoudChartEnabled = false;
+let pendingDocumentsEnabled = false;
 let pendingWidgetRotateIntervalS = DEFAULT_WIDGET_ROTATE_INTERVAL_MS / 1000;
 let pendingHeaderLanguage = "de";
 let previewWidgetTimer = null;
@@ -356,6 +358,7 @@ async function loadScreenSettings() {
     pendingSeekampfEnabled = settings.seekampfEnabled;
     pendingNasaApodEnabled = settings.nasaApodEnabled;
     pendingCoudChartEnabled = settings.coudChartEnabled;
+    pendingDocumentsEnabled = settings.documentsEnabled;
     pendingWidgetRotateIntervalS = Math.round(settings.widgetRotateIntervalMs / 1000);
     pendingHeaderLanguage = settings.headerLanguage;
   }
@@ -364,6 +367,7 @@ async function loadScreenSettings() {
   seekampfEnabledInput.checked = pendingSeekampfEnabled;
   nasaApodEnabledInput.checked = pendingNasaApodEnabled;
   coudChartEnabledInput.checked = pendingCoudChartEnabled;
+  documentsEnabledInput.checked = pendingDocumentsEnabled;
   widgetRotateIntervalInput.value = pendingWidgetRotateIntervalS;
   headerLanguageSelect.value = pendingHeaderLanguage;
   renderPreview();
@@ -402,6 +406,10 @@ coudChartEnabledInput.addEventListener("change", () => {
   pendingCoudChartEnabled = coudChartEnabledInput.checked;
   renderPreview();
 });
+documentsEnabledInput.addEventListener("change", () => {
+  pendingDocumentsEnabled = documentsEnabledInput.checked;
+  renderPreview();
+});
 widgetRotateIntervalInput.addEventListener("input", () => {
   pendingWidgetRotateIntervalS = clampWidgetRotateSeconds(widgetRotateIntervalInput.value);
   renderPreview();
@@ -426,6 +434,7 @@ saveScreenBtn.addEventListener("click", async () => {
       seekampf_enabled: pendingSeekampfEnabled,
       nasa_apod_enabled: pendingNasaApodEnabled,
       coud_chart_enabled: pendingCoudChartEnabled,
+      documents_enabled: pendingDocumentsEnabled,
       widget_rotate_interval_seconds: pendingWidgetRotateIntervalS,
       header_language: pendingHeaderLanguage
     })

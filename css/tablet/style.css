@@ -248,6 +248,59 @@ body {
     display: none !important;
 }
 
+.document-controls {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 2px solid rgba(0, 103, 185, 0.26);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(18, 38, 63, 0.1);
+}
+
+.document-controls[hidden] {
+    display: none !important;
+}
+
+.document-controls-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--tablet-text);
+}
+
+.document-controls-heading p,
+.document-controls-heading span {
+    margin: 0;
+    font-weight: 700;
+}
+
+.document-controls-heading p { font-size: 28px; }
+.document-controls-heading span { color: #34566f; font-size: 22px; }
+
+.document-navigation {
+    display: grid;
+    grid-template-columns: 1.2fr repeat(4, 1fr) 1.2fr;
+    gap: 10px;
+}
+
+.document-navigation button {
+    min-height: 76px;
+    border: 1px solid rgba(0, 103, 185, 0.3);
+    border-radius: 16px;
+    background: #edf6ff;
+    color: var(--tablet-text);
+    font: inherit;
+    font-size: 30px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.document-navigation button[data-kiosk-document-step] { font-size: 48px; }
+.document-navigation button[aria-pressed="true"] { background: var(--cc-blue, #0067b9); color: #fff; }
+.document-navigation button:disabled { cursor: wait; opacity: 0.5; }
+
 .coud-chart-controls > p {
     margin: 0;
     color: #c7d9e8;

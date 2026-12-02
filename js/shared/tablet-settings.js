@@ -3,6 +3,7 @@ const STATE_TABLE = "kiosk_state";
 export const KIOSK_VIEW_ALLIANCE_COMPARISON = "alliance-comparison";
 export const KIOSK_VIEW_NASA_APOD = "nasa-apod";
 export const KIOSK_VIEW_COUD_CHART = "coud-chart";
+export const KIOSK_VIEW_DOCUMENTS = "documents";
 export const SEEKAMPF_STATISTICS_URL = "https://seekampf.de/statistik";
 export const KIOSK_WIDGET_AUTO_CLOSE_MS = 5 * 60 * 1000;
 export const COUD_CHART_RANGES = Object.freeze([
@@ -14,7 +15,7 @@ export const COUD_CHART_RANGES = Object.freeze([
     { value: "ALL", label: "Alle" }
 ]);
 
-const SELECTION_FIELDS = "selected_visitor_id, selected_visitor_at, selected_kiosk_view, selected_kiosk_chart_range, selected_kiosk_url, selected_kiosk_at";
+const SELECTION_FIELDS = "selected_visitor_id, selected_visitor_at, selected_kiosk_view, selected_kiosk_chart_range, selected_kiosk_document_index, selected_kiosk_url, selected_kiosk_at";
 let subscriptionSequence = 0;
 let lastKioskControlError = "";
 
@@ -26,6 +27,7 @@ function normalizeKioskView(row) {
     if (row?.selected_kiosk_view === KIOSK_VIEW_ALLIANCE_COMPARISON) return KIOSK_VIEW_ALLIANCE_COMPARISON;
     if (row?.selected_kiosk_view === KIOSK_VIEW_NASA_APOD) return KIOSK_VIEW_NASA_APOD;
     if (row?.selected_kiosk_view === KIOSK_VIEW_COUD_CHART) return KIOSK_VIEW_COUD_CHART;
+    if (row?.selected_kiosk_view === KIOSK_VIEW_DOCUMENTS) return KIOSK_VIEW_DOCUMENTS;
     // Kompatibilität mit dem Status vor der Widget-Ansichtsmigration.
     return row?.selected_kiosk_url === SEEKAMPF_STATISTICS_URL ? KIOSK_VIEW_ALLIANCE_COMPARISON : null;
 }
@@ -38,7 +40,12 @@ function normalizeSelection(row) {
         kioskViewAt: row?.selected_kiosk_at || null,
         chartRange: COUD_CHART_RANGES.some((range) => range.value === row?.selected_kiosk_chart_range)
             ? row.selected_kiosk_chart_range
-            : "1D"
+            : "1D",
+        documentIndex: Number.isInteger(row?.selected_kiosk_document_index)
+            && row.selected_kiosk_document_index >= 0
+            && row.selected_kiosk_document_index <= 3
+            ? row.selected_kiosk_document_index
+            : 0
     };
 }
 
@@ -151,7 +158,8 @@ export async function setKioskViewSelection(supabase, view) {
     if (selectedView !== null
         && selectedView !== KIOSK_VIEW_ALLIANCE_COMPARISON
         && selectedView !== KIOSK_VIEW_NASA_APOD
-        && selectedView !== KIOSK_VIEW_COUD_CHART) {
+        && selectedView !== KIOSK_VIEW_COUD_CHART
+        && selectedView !== KIOSK_VIEW_DOCUMENTS) {
         lastKioskControlError = "Die gewählte Kioskansicht ist ungültig.";
         return false;
     }
@@ -165,6 +173,27 @@ export async function setKioskViewSelection(supabase, view) {
     } catch (error) {
         lastKioskControlError = error.message || "Die Kioskansicht konnte nicht gespeichert werden.";
         console.warn("Kiosk-Ansicht konnte nicht gespeichert werden:", error.message || error);
+        return false;
+    }
+}
+
+export async function setKioskDocumentIndex(supabase, index) {
+    lastKioskControlError = "";
+    if (!supabase) {
+        lastKioskControlError = "Die Supabase-Verbindung ist nicht eingerichtet.";
+        return false;
+    }
+    if (!Number.isInteger(index) || index < 0 || index > 3) {
+        lastKioskControlError = "Die gewählte Unterlage ist ungültig.";
+        return false;
+    }
+    try {
+        const { error } = await supabase.rpc("set_kiosk_document_index", { p_index: index });
+        if (error) throw error;
+        return true;
+    } catch (error) {
+        lastKioskControlError = error.message || "Die Unterlage konnte nicht ausgewählt werden.";
+        console.warn("Kiosk-Unterlage konnte nicht gespeichert werden:", error.message || error);
         return false;
     }
 }

@@ -46,6 +46,20 @@
         </span>
         <span class="widget-open-arrow" aria-hidden="true">›</span>
       </button>
+      <button
+        class="widget-open"
+        type="button"
+        data-kiosk-view="documents"
+        aria-label="Unterlagen auf dem Kiosk öffnen"
+        hidden
+      >
+        <span class="widget-open-icon" aria-hidden="true">▤</span>
+        <span class="widget-open-copy">
+          <span class="widget-open-label">Unterlagen</span>
+          <span class="widget-open-action">Am Kiosk öffnen</span>
+        </span>
+        <span class="widget-open-arrow" aria-hidden="true">›</span>
+      </button>
     </aside>
     <section id="coud-chart-controls" class="coud-chart-controls" aria-label="Zeitraum für COUD Aktienchart" hidden>
       <p>Zeitraum</p>
@@ -56,6 +70,20 @@
         <button type="button" data-coud-chart-range="12M">1J</button>
         <button type="button" data-coud-chart-range="60M">5J</button>
         <button type="button" data-coud-chart-range="ALL">Alle</button>
+      </div>
+    </section>
+    <section id="document-controls" class="document-controls" aria-label="Unterlagen steuern" hidden>
+      <div class="document-controls-heading">
+        <p>Unterlagen</p>
+        <span id="document-page-indicator" aria-live="polite">1 von 4</span>
+      </div>
+      <div class="document-navigation" role="group" aria-label="Unterlage wechseln">
+        <button type="button" data-kiosk-document-step="-1" aria-label="Vorherige Unterlage">‹</button>
+        <button type="button" data-kiosk-document-index="0">1</button>
+        <button type="button" data-kiosk-document-index="1">2</button>
+        <button type="button" data-kiosk-document-index="2">3</button>
+        <button type="button" data-kiosk-document-index="3">4</button>
+        <button type="button" data-kiosk-document-step="1" aria-label="Nächste Unterlage">›</button>
       </div>
     </section>
     <p id="selection-status" class="selection-status" role="status" aria-live="polite" hidden></p>
