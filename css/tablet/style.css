@@ -78,12 +78,12 @@ body {
 .visitor-btn {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 40px;
     width: 100%;
-    min-height: 96px;
-    padding: 14px 18px;
+    min-height: 240px;
+    padding: 35px 45px;
     border: 1px solid var(--tablet-card-border);
-    border-radius: 16px;
+    border-radius: 40px;
     background: var(--tablet-card-bg);
     box-shadow: var(--tablet-card-shadow);
     text-align: left;
@@ -98,9 +98,9 @@ body {
 }
 
 .visitor-logo {
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
+    width: 160px;
+    height: 160px;
+    border-radius: 30px;
     background-color: var(--tablet-logo-bg);
     background-size: cover;
     background-position: center;
@@ -109,7 +109,7 @@ body {
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 28px;
     color: var(--tablet-text);
     overflow: hidden;
     flex-shrink: 0;
@@ -117,7 +117,7 @@ body {
 
 .visitor-name-text {
     flex: 1;
-    font-size: 18px;
+    font-size: 45px;
     font-weight: 700;
     line-height: 1.2;
     color: var(--tablet-text);
@@ -134,14 +134,14 @@ body {
 
 .widget-open {
     display: grid;
-    width: min(100%, 220px);
-    min-height: 104px;
-    grid-template-columns: 50px minmax(0, 1fr) auto;
+    width: min(100%, 550px);
+    min-height: 260px;
+    grid-template-columns: 125px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: 30px;
+    padding: 35px 40px;
     border: 2px solid rgba(0, 103, 185, 0.26);
-    border-radius: 16px;
+    border-radius: 40px;
     background: linear-gradient(135deg, #ffffff 0%, #edf6ff 100%);
     box-shadow: 0 8px 18px rgba(18, 38, 63, 0.1);
     color: var(--tablet-text);
@@ -198,38 +198,38 @@ body {
 
 .widget-open-icon {
     display: grid;
-    width: 50px;
-    height: 50px;
+    width: 125px;
+    height: 125px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 30px;
     background: var(--cc-blue, #0067b9);
     color: #fff;
-    font-size: 28px;
+    font-size: 70px;
     line-height: 1;
 }
 
 .widget-open-copy {
     display: grid;
     min-width: 0;
-    gap: 4px;
+    gap: 10px;
 }
 
 .widget-open-label {
-    font-size: 18px;
+    font-size: 45px;
     font-weight: 700;
     line-height: 1.1;
 }
 
 .widget-open-action {
     color: #34566f;
-    font-size: 13px;
+    font-size: 33px;
     font-weight: 600;
     line-height: 1.2;
 }
 
 .widget-open-arrow {
     color: var(--cc-blue, #0067b9);
-    font-size: 32px;
+    font-size: 80px;
     font-weight: 400;
     line-height: 1;
 }
@@ -293,21 +293,6 @@ body {
 @media (max-height: 420px) {
     .screen {
         padding: 10px 16px;
-    }
-
-    .visitor-btn {
-        min-height: 80px;
-        padding: 8px 12px;
-    }
-
-    .visitor-logo {
-        width: 56px;
-        height: 56px;
-    }
-
-    .widget-open {
-        min-height: 76px;
-        padding-block: 10px;
     }
 
     .coud-chart-controls {
