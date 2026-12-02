@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 
 const app = express();
 const port = Number(process.env.PORT) || 4173;
@@ -326,6 +327,10 @@ app.get("/api/nasa/apod", async (_request, response) => {
         response.status(502).json({ error: "NASA Picture of the Day ist gerade nicht erreichbar." });
     }
 });
+
+// PDF.js wird ausschließlich für die lokale Kiosk-Dokumentansicht ausgeliefert.
+// Der allgemeine Zugriff auf node_modules bleibt darunter weiterhin gesperrt.
+app.use("/vendor/pdfjs", express.static(path.join(__dirname, "node_modules", "pdfjs-dist", "legacy", "build")));
 
 app.use((request, response, next) => {
     const blockedPaths = ["/server.js", "/package.json", "/package-lock.json"];

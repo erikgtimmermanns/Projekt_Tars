@@ -1,4 +1,5 @@
 import { supabase } from "../shared/supabase.js";
+import * as pdfjs from "/vendor/pdfjs/pdf.mjs";
 import { KIOSK_DOCUMENTS, isKioskDocumentImage } from "../shared/kiosk-documents.js";
 import { subscribeKioskSettings } from "../shared/kiosk-settings.js";
 import {
@@ -7,6 +8,8 @@ import {
     setKioskViewSelection,
     subscribeKioskSelection
 } from "../shared/tablet-settings.js";
+
+pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.mjs";
 
 export function initDocumentsOverlay() {
     const dialog = document.getElementById("documents-dialog");
@@ -19,6 +22,7 @@ export function initDocumentsOverlay() {
     let enabled = false;
     let active = false;
     let renderedIndex = null;
+    let renderSequence = 0;
     let latestSelection = { kioskView: null, kioskViewAt: null, documentIndex: 0 };
     let autoCloseTimer = null;
 
@@ -44,6 +48,29 @@ export function initDocumentsOverlay() {
         status.textContent = "Die Unterlage konnte nicht geladen werden. Dateiname und Ablage im assets-Ordner prüfen.";
     };
 
+    const renderPdf = async (documentEntry, sequence) => {
+        const loadingTask = pdfjs.getDocument(documentEntry.path);
+        const pdf = await loadingTask.promise;
+        const page = await pdf.getPage(1);
+        if (sequence !== renderSequence) return;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const availableWidth = Math.max(1, viewer.clientWidth - 8);
+        const availableHeight = Math.max(1, viewer.clientHeight - 8);
+        const displayScale = Math.min(availableWidth / baseViewport.width, availableHeight / baseViewport.height);
+        const pixelScale = displayScale * (window.devicePixelRatio || 1);
+        const renderViewport = page.getViewport({ scale: pixelScale });
+        const canvas = document.createElement("canvas");
+        canvas.className = "documents-dialog-canvas";
+        canvas.width = Math.floor(renderViewport.width);
+        canvas.height = Math.floor(renderViewport.height);
+        canvas.style.width = `${Math.floor(baseViewport.width * displayScale)}px`;
+        canvas.style.height = `${Math.floor(baseViewport.height * displayScale)}px`;
+        viewer.replaceChildren(canvas);
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: renderViewport }).promise;
+        if (sequence === renderSequence) status.hidden = true;
+    };
+
     const renderDocument = () => {
         const index = latestSelection.documentIndex;
         const documentEntry = KIOSK_DOCUMENTS[index];
@@ -57,6 +84,7 @@ export function initDocumentsOverlay() {
         status.classList.remove("error");
         status.textContent = "Unterlage wird geladen ...";
         viewer.replaceChildren();
+        const sequence = ++renderSequence;
 
         if (isKioskDocumentImage(documentEntry.path)) {
             const image = document.createElement("img");
@@ -67,14 +95,11 @@ export function initDocumentsOverlay() {
             image.src = documentEntry.path;
             viewer.append(image);
         } else {
-            const frame = document.createElement("iframe");
-            frame.className = "documents-dialog-frame";
-            frame.title = documentEntry.title;
-            frame.setAttribute("loading", "eager");
-            frame.addEventListener("load", () => { status.hidden = true; }, { once: true });
-            frame.addEventListener("error", showLoadError, { once: true });
-            frame.src = documentEntry.path;
-            viewer.append(frame);
+            void renderPdf(documentEntry, sequence).catch((error) => {
+                if (sequence !== renderSequence) return;
+                console.warn("Kiosk-Unterlage konnte nicht gerendert werden:", error);
+                showLoadError();
+            });
         }
         renderedIndex = index;
     };
