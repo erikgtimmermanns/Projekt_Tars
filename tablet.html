@@ -75,14 +75,11 @@
     <section id="document-controls" class="document-controls" aria-label="Unterlagen steuern" hidden>
       <div class="document-controls-heading">
         <p>Unterlagen</p>
-        <span id="document-page-indicator" aria-live="polite">1 von 4</span>
+        <span id="document-page-indicator" aria-live="polite"></span>
       </div>
       <div class="document-navigation" role="group" aria-label="Unterlage wechseln">
         <button type="button" data-kiosk-document-step="-1" aria-label="Vorherige Unterlage">‹</button>
-        <button type="button" data-kiosk-document-index="0">1</button>
-        <button type="button" data-kiosk-document-index="1">2</button>
-        <button type="button" data-kiosk-document-index="2">3</button>
-        <button type="button" data-kiosk-document-index="3">4</button>
+        <div id="document-index-buttons" class="document-index-buttons"></div>
         <button type="button" data-kiosk-document-step="1" aria-label="Nächste Unterlage">›</button>
       </div>
     </section>

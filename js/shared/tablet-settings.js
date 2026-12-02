@@ -1,3 +1,5 @@
+import { KIOSK_DOCUMENTS } from "./kiosk-documents.js";
+
 const STATE_TABLE = "kiosk_state";
 
 export const KIOSK_VIEW_ALLIANCE_COMPARISON = "alliance-comparison";
@@ -43,7 +45,7 @@ function normalizeSelection(row) {
             : "1D",
         documentIndex: Number.isInteger(row?.selected_kiosk_document_index)
             && row.selected_kiosk_document_index >= 0
-            && row.selected_kiosk_document_index <= 3
+            && row.selected_kiosk_document_index < KIOSK_DOCUMENTS.length
             ? row.selected_kiosk_document_index
             : 0
     };
@@ -183,7 +185,7 @@ export async function setKioskDocumentIndex(supabase, index) {
         lastKioskControlError = "Die Supabase-Verbindung ist nicht eingerichtet.";
         return false;
     }
-    if (!Number.isInteger(index) || index < 0 || index > 3) {
+    if (!Number.isInteger(index) || index < 0 || index >= KIOSK_DOCUMENTS.length) {
         lastKioskControlError = "Die gewählte Unterlage ist ungültig.";
         return false;
     }

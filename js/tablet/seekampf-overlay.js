@@ -1,4 +1,5 @@
 import { supabase } from "../shared/supabase.js";
+import { KIOSK_DOCUMENTS } from "../shared/kiosk-documents.js";
 import { subscribeKioskSettings } from "../shared/kiosk-settings.js";
 import {
     KIOSK_VIEW_ALLIANCE_COMPARISON,
@@ -40,10 +41,25 @@ export function initWidgetTabletButtons() {
     const chartControls = document.getElementById("coud-chart-controls");
     const chartRangeTriggers = [...document.querySelectorAll("[data-coud-chart-range]")];
     const documentControls = document.getElementById("document-controls");
-    const documentIndexTriggers = [...document.querySelectorAll("[data-kiosk-document-index]")];
+    const documentIndexList = document.getElementById("document-index-buttons");
+    let documentIndexTriggers = [];
     const documentStepTriggers = [...document.querySelectorAll("[data-kiosk-document-step]")];
     const documentIndicator = document.getElementById("document-page-indicator");
     if (!tools || !triggers.length) return () => {};
+
+    if (documentIndexList) {
+        const buttons = KIOSK_DOCUMENTS.map((documentEntry, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.kioskDocumentIndex = String(index);
+            button.textContent = String(index + 1);
+            button.title = documentEntry.title;
+            button.setAttribute("aria-label", documentEntry.title);
+            return button;
+        });
+        documentIndexList.replaceChildren(...buttons);
+        documentIndexTriggers = buttons;
+    }
 
     let activeView = null;
     let activeChartRange = "1D";
@@ -94,7 +110,9 @@ export function initWidgetTabletButtons() {
         if (documentControls) {
             const documentsAreOpen = activeView === KIOSK_VIEW_DOCUMENTS && settings.documentsEnabled;
             documentControls.hidden = !documentsAreOpen;
-            if (documentIndicator) documentIndicator.textContent = `${latestSelection.documentIndex + 1} von 4`;
+            if (documentIndicator) documentIndicator.textContent = KIOSK_DOCUMENTS.length
+                ? `${latestSelection.documentIndex + 1} von ${KIOSK_DOCUMENTS.length}`
+                : "Keine Unterlagen";
             documentIndexTriggers.forEach((trigger) => {
                 const index = Number(trigger.dataset.kioskDocumentIndex);
                 trigger.setAttribute("aria-pressed", String(index === latestSelection.documentIndex));
@@ -102,7 +120,7 @@ export function initWidgetTabletButtons() {
             });
             documentStepTriggers.forEach((trigger) => {
                 const nextIndex = latestSelection.documentIndex + Number(trigger.dataset.kioskDocumentStep);
-                trigger.disabled = documentPending || !documentsAreOpen || nextIndex < 0 || nextIndex > 3;
+                trigger.disabled = documentPending || !documentsAreOpen || nextIndex < 0 || nextIndex >= KIOSK_DOCUMENTS.length;
             });
         }
     };
@@ -176,7 +194,11 @@ export function initWidgetTabletButtons() {
     }));
 
     const selectDocument = async (index) => {
-        if (documentPending || activeView !== KIOSK_VIEW_DOCUMENTS || index === latestSelection.documentIndex) return;
+        if (documentPending
+            || activeView !== KIOSK_VIEW_DOCUMENTS
+            || index < 0
+            || index >= KIOSK_DOCUMENTS.length
+            || index === latestSelection.documentIndex) return;
         documentPending = true;
         setButtons();
         showSelectionStatus(`Unterlage ${index + 1} wird am Empfangsbildschirm angezeigt ...`);
