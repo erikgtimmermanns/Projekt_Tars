@@ -10,6 +10,7 @@ import { initWidgetTabletButtons } from '../tablet/seekampf-overlay.js';
 import { initSeekampfOverlay } from './seekampf-overlay.js';
 import { initNasaApodOverlay } from './nasa-apod-overlay.js';
 import { initCoudChartOverlay } from './coud-chart-overlay.js';
+import { initDocumentsOverlay } from './documents-overlay.js';
 import { initKioskLayout } from './layout.js';
 import { initKioskWidgets } from './widget-display.js';
 
@@ -51,6 +52,7 @@ function startDashboard() {
     try { initSeekampfOverlay(); } catch (e) { console.warn('initSeekampfOverlay failed', e); }
     try { initNasaApodOverlay(); } catch (e) { console.warn('initNasaApodOverlay failed', e); }
     try { initCoudChartOverlay(); } catch (e) { console.warn('initCoudChartOverlay failed', e); }
+    try { initDocumentsOverlay(); } catch (e) { console.warn('initDocumentsOverlay failed', e); }
     try { initKioskWidgets(); } catch (e) { console.warn('initKioskWidgets failed', e); }
 }
 

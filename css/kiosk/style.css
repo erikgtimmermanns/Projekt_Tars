@@ -563,6 +563,63 @@ body.time-night .screen::before {
     background: rgba(8, 20, 32, 0.68);
 }
 
+.documents-dialog {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: #20252b;
+    box-shadow: none;
+}
+
+.documents-dialog[open] {
+    display: grid;
+    place-items: center;
+}
+
+.documents-dialog::backdrop { background: rgba(8, 20, 32, 0.68); }
+
+.documents-dialog-viewer {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    min-height: 0;
+}
+
+.documents-dialog-canvas,
+.documents-dialog-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    background: #fff;
+}
+
+.documents-dialog-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.documents-dialog-status {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-weight: 700;
+}
+
+.documents-dialog-status.error { color: #ffb5ad; }
+
 .coud-chart-dialog-content {
     display: grid;
     width: 100%;
